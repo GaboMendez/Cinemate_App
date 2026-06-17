@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
+import '../providers/battery_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final batteryAsync = ref.watch(batteryLevelProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -16,38 +19,120 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircleAvatar(
-              radius: 48,
-              child: Icon(Icons.person, size: 48),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Usuario',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'usuario@cinemate.app',
-              style: TextStyle(
-                fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircleAvatar(
+                radius: 48,
+                child: Icon(Icons.person, size: 48),
               ),
-            ),
-            const SizedBox(height: 40),
-            FilledButton.icon(
-              onPressed: () {
-                ref.read(authProvider.notifier).logout();
-                context.go('/catalog');
-              },
-              icon: const Icon(Icons.logout),
-              label: const Text('Cerrar sesión'),
-            ),
-          ],
+              const SizedBox(height: 24),
+              const Text(
+                'Usuario',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'usuario@cinemate.app',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              // ── Mi dispositivo card ──────────────────────────────────────
+              Card(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.phone_android),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Mi dispositivo',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      const Divider(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Batería'),
+                          batteryAsync.when(
+                            loading: () => const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            error: (_, __) =>
+                                const Text('No disponible en esta plataforma'),
+                            data: (level) => level == null
+                                ? const Text('No disponible en esta plataforma')
+                                : Row(
+                                    children: [
+                                      Icon(
+                                        _batteryIcon(level),
+                                        size: 20,
+                                        color: _batteryColor(level),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '$level %',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: _batteryColor(level),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 32),
+              FilledButton.icon(
+                onPressed: () {
+                  ref.read(authProvider.notifier).logout();
+                  context.go('/catalog');
+                },
+                icon: const Icon(Icons.logout),
+                label: const Text('Cerrar sesión'),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  IconData _batteryIcon(int level) {
+    if (level >= 95) return Icons.battery_full;
+    if (level >= 75) return Icons.battery_6_bar;
+    if (level >= 50) return Icons.battery_4_bar;
+    if (level >= 25) return Icons.battery_2_bar;
+    return Icons.battery_1_bar;
+  }
+
+  Color _batteryColor(int level) {
+    if (level >= 50) return const Color(0xFF388E3C);
+    if (level >= 20) return const Color(0xFFF9A825);
+    return const Color(0xFFC62828);
   }
 }
