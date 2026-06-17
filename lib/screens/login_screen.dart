@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../providers/auth_notifier.dart';
+import '../providers/auth_provider.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends ConsumerWidget {
   /// The route to redirect to after a successful login.
   /// Comes from the `from` query parameter set by the global redirect.
   final String? redirectTo;
@@ -10,7 +11,7 @@ class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key, this.redirectTo});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: Center(
         child: Padding(
@@ -39,7 +40,7 @@ class LoginScreen extends StatelessWidget {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () {
-                    authNotifier.login();
+                    ref.read(authProvider.notifier).login();
                     // Go to the intended page, or fall back to /profile
                     context.go(redirectTo ?? '/profile');
                   },

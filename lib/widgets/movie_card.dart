@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../data/movie.dart';
+import '../providers/favorites_provider.dart';
 import 'genre_chip.dart';
 import 'rating_badge.dart';
 
-class MovieCard extends StatelessWidget {
+class MovieCard extends ConsumerWidget {
   final Movie movie;
 
   const MovieCard({super.key, required this.movie});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isFav = ref.watch(
+      favoritesProvider.select((ids) => ids.contains(movie.id)),
+    );
+
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -35,6 +41,19 @@ class MovieCard extends StatelessWidget {
                         top: 8,
                         right: 8,
                         child: RatingBadge(rating: movie.rating),
+                      ),
+                      Positioned(
+                        top: 4,
+                        left: 4,
+                        child: IconButton(
+                          icon: Icon(
+                            isFav ? Icons.favorite : Icons.favorite_border,
+                            color: isFav ? Colors.redAccent : Colors.white70,
+                          ),
+                          onPressed: () => ref
+                              .read(favoritesProvider.notifier)
+                              .toggle(movie.id),
+                        ),
                       ),
                     ],
                   ),
@@ -73,3 +92,4 @@ class MovieCard extends StatelessWidget {
     );
   }
 }
+

@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/movie.dart';
+import '../providers/favorites_provider.dart';
 import '../widgets/genre_chip.dart';
 import '../widgets/rating_badge.dart';
 
-class MovieDetailScreen extends StatelessWidget {
+class MovieDetailScreen extends ConsumerWidget {
   final Movie movie;
   const MovieDetailScreen({super.key, required this.movie});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isFav = ref.watch(
+      favoritesProvider.select((ids) => ids.contains(movie.id)),
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(movie.title),
@@ -74,15 +79,13 @@ class MovieDetailScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: ElevatedButton.icon(
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Added to Favorite'),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.favorite),
-                          label: const Text('Favorite'),
+                          onPressed: () => ref
+                              .read(favoritesProvider.notifier)
+                              .toggle(movie.id),
+                          icon: Icon(
+                            isFav ? Icons.favorite : Icons.favorite_border,
+                          ),
+                          label: Text(isFav ? 'Quitar' : 'Favorito'),
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
