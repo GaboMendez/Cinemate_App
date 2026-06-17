@@ -16,25 +16,28 @@ class MovieCard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 4,
       child: InkWell(
-        onTap: () => context.push('/movie/${movie.id}'),
+        onTap: () => context.push('/catalog/movie/${movie.id}'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Poster — fills whatever vertical space remains after the info section
             Expanded(
-              child: Container(
-                width: double.infinity,
-                color: movie.color,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    const Icon(Icons.movie, color: Colors.white24, size: 64),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: RatingBadge(rating: movie.rating),
-                    ),
-                  ],
+              child: Hero(
+                tag: 'poster-${movie.id}',
+                child: Container(
+                  width: double.infinity,
+                  color: movie.color,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const Icon(Icons.movie, color: Colors.white24, size: 64),
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: RatingBadge(rating: movie.rating),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -12,20 +12,23 @@ class MovieTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return InkWell(
-      onTap: () => context.push('/movie/${movie.id}'),
+      onTap: () => context.push('/catalog/movie/${movie.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Poster: colored container (no network image needed)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                width: 70,
-                height: 105,
-                color: movie.color,
-                child: const Icon(Icons.movie, color: Colors.white54, size: 36),
+            Hero(
+              tag: 'poster-${movie.id}',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: 70,
+                  height: 105,
+                  color: movie.color,
+                  child: const Icon(Icons.movie, color: Colors.white54, size: 36),
+                ),
               ),
             ),
             const SizedBox(width: 14),

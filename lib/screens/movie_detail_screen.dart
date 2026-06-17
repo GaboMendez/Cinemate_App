@@ -126,39 +126,42 @@ class _PosterSection extends StatelessWidget {
     return SizedBox(
       height: 420,
       width: double.infinity,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Container(
-              color: movie.color,
-              child: const Center(
-                child: Icon(Icons.movie, color: Colors.white54, size: 80),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.4),
-                    Colors.transparent,
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.8),
-                  ],
-                  stops: const [0, 0.25, 0.65, 1],
+      child: Hero(
+        tag: 'poster-${movie.id}',
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Container(
+                color: movie.color,
+                child: const Center(
+                  child: Icon(Icons.movie, color: Colors.white54, size: 80),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            top: 100,
-            right: 16,
-            child: RatingBadge(rating: movie.rating),
-          ),
-        ],
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.4),
+                      Colors.transparent,
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.8),
+                    ],
+                    stops: const [0, 0.25, 0.65, 1],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 100,
+              right: 16,
+              child: RatingBadge(rating: movie.rating),
+            ),
+          ],
+        ),
       ),
     );
   }
