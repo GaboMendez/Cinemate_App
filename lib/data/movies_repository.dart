@@ -55,7 +55,7 @@ class MoviesRepository {
       id: 2,
       title: 'El caballero oscuro',
       year: 2008,
-      rating: 9.0,
+      rating: 3.0,
       genre: Genre.action,
       synopsis:
           'Batman eleva las apuestas en su guerra contra el crimen. La aparición '
@@ -67,7 +67,7 @@ class MoviesRepository {
       id: 3,
       title: 'Interestelar',
       year: 2014,
-      rating: 8.6,
+      rating: 5.6,
       genre: Genre.sciFi,
       synopsis:
           'Un equipo de exploradores viaja a través de un agujero de gusano '
