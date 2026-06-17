@@ -56,7 +56,10 @@ class FavoritesScreen extends ConsumerWidget {
                     itemBuilder: (context, index) => Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
-                      child: MovieCard(movie: favorites[index]),
+                      child: SizedBox(
+                        height: 280,
+                        child: MovieCard(movie: favorites[index]),
+                      ),
                     ),
                   );
                 }

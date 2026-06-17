@@ -26,6 +26,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     super.initState();
     _searchController.addListener(() {
       ref.read(searchQueryProvider.notifier).update(_searchController.text);
+      setState(() {}); // refresh suffixIcon visibility
     });
   }
 
@@ -73,14 +74,14 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           ),
         ),
       ),
-      body: switch (filtered) {
-        AsyncData(:final value) => _MovieList(movies: value),
-        AsyncError(:final error) => _ErrorView(
-            message: error.toString(),
-            onRetry: () => ref.read(moviesProvider.notifier).retry(),
-          ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      body: filtered.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => _ErrorView(
+          message: error.toString(),
+          onRetry: () => ref.read(moviesProvider.notifier).retry(),
+        ),
+        data: (movies) => _MovieList(movies: movies),
+      ),
     );
   }
 }
@@ -122,7 +123,10 @@ class _MovieList extends StatelessWidget {
             itemBuilder: (context, index) => Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: MovieCard(movie: movies[index]),
+              child: SizedBox(
+                height: 280,
+                child: MovieCard(movie: movies[index]),
+              ),
             ),
           );
         }
