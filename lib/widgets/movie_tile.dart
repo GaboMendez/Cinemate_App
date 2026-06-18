@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../data/movie.dart';
+import '../router/app_routes.dart';
 
 class MovieTile extends StatelessWidget {
   final Movie movie;
@@ -12,7 +12,7 @@ class MovieTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return InkWell(
-      onTap: () => context.push('/catalog/movie/${movie.id}'),
+      onTap: () => MovieDetailRoute(id: movie.id).push(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(

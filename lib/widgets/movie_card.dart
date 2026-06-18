@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../data/movie.dart';
 import '../providers/favorites_provider.dart';
+import '../router/app_routes.dart';
 import 'genre_chip.dart';
 import 'rating_badge.dart';
 
@@ -22,7 +22,7 @@ class MovieCard extends ConsumerWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 4,
       child: InkWell(
-        onTap: () => context.push('/catalog/movie/${movie.id}'),
+        onTap: () => MovieDetailRoute(id: movie.id).push(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

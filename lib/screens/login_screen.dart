@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
+import '../router/app_routes.dart';
 
 class LoginScreen extends ConsumerWidget {
   /// The route to redirect to after a successful login.
@@ -42,7 +43,7 @@ class LoginScreen extends ConsumerWidget {
                   onPressed: () {
                     ref.read(authProvider.notifier).login();
                     // Go to the intended page, or fall back to /profile
-                    context.go(redirectTo ?? '/profile');
+                    context.go(redirectTo ?? const ProfileRoute().location);
                   },
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),

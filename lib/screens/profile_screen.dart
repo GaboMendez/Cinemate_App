@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
 import '../providers/battery_provider.dart';
+import '../router/app_routes.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -77,7 +77,7 @@ class ProfileScreen extends ConsumerWidget {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             ),
-                            error: (_, __) =>
+                            error: (err, stack) =>
                                 const Text('No disponible en esta plataforma'),
                             data: (level) => level == null
                                 ? const Text('No disponible en esta plataforma')
@@ -110,7 +110,7 @@ class ProfileScreen extends ConsumerWidget {
               FilledButton.icon(
                 onPressed: () {
                   ref.read(authProvider.notifier).logout();
-                  context.go('/catalog');
+                  const CatalogRoute().go(context);
                 },
                 icon: const Icon(Icons.logout),
                 label: const Text('Cerrar sesión'),
