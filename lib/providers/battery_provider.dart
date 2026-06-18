@@ -7,3 +7,10 @@ import '../services/cine_nativo.dart';
 final batteryLevelProvider = FutureProvider<int?>((ref) async {
   return CineNativo.getBatteryLevel();
 });
+
+/// Stream that emits the battery level periodically from the native
+/// EventChannel. The subscription is automatically cancelled when the
+/// provider is disposed (e.g. the ProfileScreen leaves the tree).
+final batteryStreamProvider = StreamProvider<int?>((ref) {
+  return CineNativo.batteryStream;
+});

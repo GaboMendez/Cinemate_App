@@ -5,18 +5,40 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
 
-    private val channel = "com.example.cinemate_app/native"
+    private val methodChannelName = "com.example.cinemate_app/native"
+    private val eventChannelName = "com.example.cinemate_app/battery_stream"
+
+    // Emit every 30 seconds
+    private val emitIntervalMs = 30_000L
+
+    private var eventSink: EventChannel.EventSink? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val batteryRunnable = object : Runnable {
+        override fun run() {
+            val level = getBatteryLevel()
+            if (level != -1) {
+                eventSink?.success(level)
+            } else {
+                eventSink?.error("UNAVAILABLE", "No se pudo obtener la batería.", null)
+            }
+            handler.postDelayed(this, emitIntervalMs)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channel)
+        // ── MethodChannel ──────────────────────────────────────────────────
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, methodChannelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getBatteryLevel" -> {
@@ -34,6 +56,21 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        // ── EventChannel ───────────────────────────────────────────────────
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, eventChannelName)
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, sink: EventChannel.EventSink) {
+                    eventSink = sink
+                    // Emit immediately, then every 30 s
+                    handler.post(batteryRunnable)
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    handler.removeCallbacks(batteryRunnable)
+                    eventSink = null
+                }
+            })
     }
 
     private fun getBatteryLevel(): Int {

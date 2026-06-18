@@ -11,6 +11,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final batteryAsync = ref.watch(batteryLevelProvider);
+    final batteryLive = ref.watch(batteryStreamProvider);
     final themeMode = ref.watch(themeProvider);
     final isDark = themeMode == ThemeMode.dark;
 
@@ -20,6 +21,12 @@ class ProfileScreen extends ConsumerWidget {
           'Perfil',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
         ),
+      ),
+      // Live battery banner — shown reactively whenever the EventChannel emits
+      bottomNavigationBar: batteryLive.whenOrNull(
+        data: (level) => level == null
+            ? null
+            : _BatteryBanner(level: level),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -169,5 +176,45 @@ class ProfileScreen extends ConsumerWidget {
     if (level >= 50) return const Color(0xFF388E3C);
     if (level >= 20) return const Color(0xFFF9A825);
     return const Color(0xFFC62828);
+  }
+}
+
+/// Reactive battery banner shown at the bottom of [ProfileScreen].
+/// Receives its [level] from [batteryStreamProvider] (EventChannel).
+class _BatteryBanner extends StatelessWidget {
+  const _BatteryBanner({required this.level});
+
+  final int level;
+
+  Color get _color {
+    if (level >= 50) return const Color(0xFF388E3C);
+    if (level >= 20) return const Color(0xFFF9A825);
+    return const Color(0xFFC62828);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
+      color: _color.withValues(alpha: 0.15),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.bolt, color: _color, size: 18),
+            const SizedBox(width: 6),
+            Text(
+              'Batería en tiempo real: $level%',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: _color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
