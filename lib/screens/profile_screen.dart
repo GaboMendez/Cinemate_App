@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
 import '../providers/battery_provider.dart';
+import '../providers/theme_provider.dart';
 import '../router/app_routes.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -10,6 +11,8 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final batteryAsync = ref.watch(batteryLevelProvider);
+    final themeMode = ref.watch(themeProvider);
+    final isDark = themeMode == ThemeMode.dark;
 
     return Scaffold(
       appBar: AppBar(
@@ -100,6 +103,38 @@ class ProfileScreen extends ConsumerWidget {
                                   ),
                           ),
                         ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 32),
+
+              // -- Apariencia card -------------------------------------------
+              Card(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(isDark
+                              ? Icons.dark_mode
+                              : Icons.light_mode),
+                          const SizedBox(width: 8),
+                          const Text('Modo oscuro'),
+                        ],
+                      ),
+                      Switch(
+                        value: isDark,
+                        onChanged: (_) =>
+                            ref.read(themeProvider.notifier).toggle(),
                       ),
                     ],
                   ),
